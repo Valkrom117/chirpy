@@ -1,10 +1,11 @@
 import { Request, Response } from "express";
-import { BadRequestError, UnauthorizedError } from "./error.js";
+import { BadRequestError, ForbiddenError, UnauthorizedError } from "./error.js";
 import { respondWithJSON } from "./json.js";
-import { createUser, getUserByEmail } from "../db/queries/users.js";
+import { createUser, getUserByEmail, getUserById } from "../db/queries/users.js";
 import { NewUser } from "../db/schema.js";
-import { checkPasswordHash, hashPassword, makeJWT } from "../auth.js";
+import { checkPasswordHash, getBearerToken, hashPassword, makeJWT, makeRefreshToken } from "../auth.js";
 import { config } from "../config.js";
+import { getRefreshToken, revokeRefreshToken } from "../db/queries/refresh.js";
 
 export async function handlerCreateUser(req: Request, res: Response) {
     type parameters = {
@@ -24,6 +25,9 @@ export async function handlerCreateUser(req: Request, res: Response) {
     };
 
     const user = await createUser(newUser);
+    if (!user) {
+        throw new BadRequestError("User already exist!")
+    }
     const { hashedPassword, ...userTrimmed } = user;
     respondWithJSON(res, 201, userTrimmed);
     
@@ -34,18 +38,9 @@ export async function handlerLogIn(req: Request, res: Response) {
     type parameters = {
         email: string;
         password: string;
-        expiresInSeconds?: number;
     };
     const params: parameters = req.body;
-    const { expiresInSeconds } = params;
-    let expiration: number
-    if (expiresInSeconds === undefined ) {
-        expiration = config.jwt.defaultDuration;
-    } else if (expiresInSeconds > config.jwt.defaultDuration) {
-        expiration = config.jwt.defaultDuration;
-    } else {
-        expiration = expiresInSeconds;
-    }
+
 
     const user = await getUserByEmail(params.email);
 
@@ -59,10 +54,44 @@ export async function handlerLogIn(req: Request, res: Response) {
         throw new UnauthorizedError("Incorrect email or password");
     };
 
-    const token = makeJWT(user.id, expiration, config.jwt.secret)
+    const token = makeJWT(user.id, config.jwt.defaultDuration, config.jwt.secret);
+    const refreshToken = await makeRefreshToken(user.id);
 
     const { hashedPassword, ...userTrimmed } = user;
-    const payload = { token: token, ...userTrimmed,}
-    respondWithJSON(res, 200, payload)
+    const payload = { token: token, refreshToken: refreshToken.token, ...userTrimmed,};
+    respondWithJSON(res, 200, payload);
 
+}
+
+export async function handlerGetRefreshToken(req: Request, res:Response) {
+    const token = getBearerToken(req);
+    const {user, refreshToken} = await getUserFromRefreshToken(token);
+    const accessToken = makeJWT(user.id,config.jwt.defaultDuration,config.jwt.secret)
+    respondWithJSON(res, 200, {token: accessToken});
+}
+
+async function getUserFromRefreshToken (token:string) {
+    const refreshToken = await getRefreshToken(token);
+    if (!refreshToken) {
+        throw new UnauthorizedError("Refresh Token doesnt exist")
+    }
+    if (refreshToken.revokedAt !== null) {
+        throw new UnauthorizedError(`Token revoked at ${refreshToken.revokedAt}`)
+    }
+    const today = new Date();
+    if (refreshToken.expiresAt < today) {
+        throw new UnauthorizedError(`Token expired at ${refreshToken.expiresAt}`)
+    }
+    const user = await getUserById(refreshToken.userId);
+    return { user, refreshToken}
+}
+
+export async function handlerRevoke(req:Request, res: Response) {
+    const token = getBearerToken(req);
+    await revokeRefreshToken(token);
+    res.status(204).send();
+}
+
+export async function handlerUpdateCredentials(req:Request, res: Response) {
+    res.status(204).send();
 }

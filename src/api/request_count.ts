@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { config } from "../config.js";
-import { resetChirps, resetUsers } from "../db/queries/reset.js";
+import { resetChirps, resetRefreshTokens, resetUsers } from "../db/queries/reset.js";
 import { ForbiddenError } from "./error.js";
 
 export function handlerRequestCount (req: Request, res: Response) {
@@ -22,5 +22,6 @@ export function handlerResetRequestCount (req: Request, res: Response) {
   config.api.fileserverHits = 0;
   resetUsers();
   resetChirps();
+  resetRefreshTokens();
   res.status(200).end();
 }

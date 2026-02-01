@@ -51,7 +51,6 @@ export async function handlerGetAllChirps(req: Request, res: Response) {
 export async  function handlerGetChirpById(req: Request, res: Response) {
 
   const id = req.params.chirpId as string;
-  console.log("this is the id", id);
 
   const chirp = await getChirpById(id);
   if (!chirp) {

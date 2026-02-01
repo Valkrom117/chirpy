@@ -9,7 +9,7 @@ import { errorHandler } from "./api/error.js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { config } from "./config.js";
-import { handlerCreateUser, handlerLogIn } from "./api/users.js";
+import { handlerCreateUser, handlerGetRefreshToken, handlerLogIn, handlerRevoke, handlerUpdateCredentials } from "./api/users.js";
 
 const migrationClient = postgres(config.db.url, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -27,10 +27,24 @@ app.get("/api/chirps", handlerGetAllChirps )
 app.get("/api/chirps/:chirpId", handlerGetChirpById)
 
 app.post("/admin/reset", handlerResetRequestCount);
-app.post("/api/users", handlerCreateUser);
-app.post("/api/login", handlerLogIn)
+app.post("/api/users", (req, res, next) => {
+  Promise.resolve(handlerCreateUser(req, res)).catch(next);
+});
+app.post("/api/refresh", (req, res, next) => {
+  Promise.resolve(handlerGetRefreshToken(req, res)).catch(next);
+});
+app.post("/api/login", (req, res, next) => {
+  Promise.resolve(handlerLogIn(req, res)).catch(next);
+});
 app.post("/api/chirps", (req, res, next) => {
   Promise.resolve(handlerPostChirp(req, res)).catch(next);
+});
+app.post("/api/revoke", (req,res,next) => {
+  Promise.resolve(handlerRevoke(req, res)).catch(next);
+});
+
+app.put("/api/users",(req,res,next) => {
+  Promise.resolve(handlerUpdateCredentials(req, res)).catch(next);
 });
 
 app.use(errorHandler);

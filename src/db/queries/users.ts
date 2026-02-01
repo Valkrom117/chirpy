@@ -18,3 +18,12 @@ export async function getUserByEmail(email: string) {
     .where(eq(users.email, email));
   return result;
 }
+
+export async function getUserById(id: string) {
+  const [result] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, id));
+  return result;
+}
+

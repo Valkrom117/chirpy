@@ -1,7 +1,10 @@
 import * as argon2 from 'argon2';
 import jwt, { JwtPayload } from "jsonwebtoken";
-import { ForbiddenError } from './api/error.js';
+import { ForbiddenError, UnauthorizedError } from './api/error.js';
 import { Request } from 'express';
+import { randomBytes }  from 'crypto'
+import { NewToken } from './db/schema.js';
+import { createRefreshToken } from './db/queries/refresh.js';
 
 const TOKEN_ISSUER = "chirpy"
 
@@ -37,13 +40,13 @@ export function validateJWT(tokenString: string, secret: string): string {
     try {
         decoded = jwt.verify(tokenString, secret) as JwtPayload;
     } catch {
-        throw new ForbiddenError("Invalid token");
+        throw new UnauthorizedError("Invalid token");
     }
     if (decoded.iss !== TOKEN_ISSUER) {
-        throw new ForbiddenError("Invalid issuer");
+        throw new UnauthorizedError("Invalid issuer");
     }
     if (!decoded.sub) {
-        throw new ForbiddenError("No user ID in token");
+        throw new UnauthorizedError("No user ID in token");
     }
     return decoded.sub;
 
@@ -52,8 +55,19 @@ export function validateJWT(tokenString: string, secret: string): string {
 export function getBearerToken(req: Request) {
     const tokenString = req.header("Authorization")
     if (!tokenString) {
-        throw new ForbiddenError("Invalid token")
+        throw new UnauthorizedError("Invalid token")
     }
     const cleanToken = tokenString.replace("Bearer ", "").trim();
     return cleanToken;
+}
+
+export async function makeRefreshToken(userId: string) {
+    const expirationDate = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000) 
+    const token: NewToken =  {
+        token: randomBytes(32).toString("hex"),
+        userId: userId,
+        expiresAt: expirationDate,
+        revokedAt: null,
+    } 
+    return await createRefreshToken(token)
 }
