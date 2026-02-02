@@ -65,44 +65,37 @@ npm run dev
 
 Then open:
 
-    http://localhost:8080 (or whatever port you use)
+http://localhost:8080 (or whatever port you use)
 
-Usage
+### Usage
 
-    Open the app in your browser
-    Create a new chirp using the form
-    Browse the list of existing chirps
-    Click a chirp to see its details
-    (If supported) edit or delete your chirps
+- Open the app in your browser
+- Create a new chirp using the form
+- Browse the list of existing chirps
+- Click a chirp to see its details
+- (If supported) edit or delete your chirps
 
-Project Status
+### Project Status
 
 This is a learning project built by following a guide, and is not intended for production use. I may refactor or extend it with:
 
-    Authentication and user accounts
-    Likes / replies
-    Pagination, search, or filters
-    Better styling and responsive design
+- Authentication and user accounts
+- Likes / replies
+- search and filters
+- Better styling and responsive design
 
-Lessons Learned
+### Lessons Learned
 
 While building Chirpy, I practiced:
 
-    Designing and documenting HTTP APIs
-    Separating handlers, services, and data access
-    Handling errors and validation cleanly
-    Writing small, testable functions (if you added tests)
+- Designing and documenting HTTP APIs
+- Separating handlers, services, and data access
+- Handling errors and validation cleanly
+- Writing small, testable functions (if you added tests)
 
-Future Improvements
+### Future Improvements
 
-    Add real authentication and sessions/JWT
-    Persist data in a real database
-    Add tests for core functionality
-    Deploy to a hosting platform (Render, Fly.io, etc.)
-
-
-You can trim sections you don’t use (like tests or Docker) and fill in the `<placeholders>` with what you actually did.  
-
-If you share your tech stack and how you run Chirpy, I can tailor this mockup to match your exact project.
-
-Why might this not be the best portfolio project 
+- Add real authentication and sessions/JWT
+- Persist data in a real database
+- Add tests for core functionality
+- Deploy to a hosting platform (Render, Fly.io, etc.)
