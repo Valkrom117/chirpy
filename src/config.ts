@@ -5,7 +5,8 @@ loadEnvFile();
 
 type APIConfig = {
   fileserverHits: number;
-  platform: string
+  platform: string,
+  polkaKey: string,
 };
 
 type DBConfig = {
@@ -32,6 +33,7 @@ const migrationConfig: MigrationConfig = {
 const apiConfig: APIConfig = { 
   fileserverHits: 0,
   platform: envOrThrow("PLATFORM"),
+  polkaKey: envOrThrow("POLKA_KEY"),
  } 
 
 const dbConfig: DBConfig = {

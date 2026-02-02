@@ -1,34 +1,38 @@
-POST /admin/reset HTTP/1.1
+# POST /admin/reset HTTP/1.1
+# Host: localhost:8080
+
+# #######
+# POST /api/users HTTP/1.1
+# Host: localhost:8080
+# Content-Type: application/json
+
+# {
+#   "email": "walt@breakingbad.com",
+#   "password": "123456"
+# }
+
+# ###
+# POST /api/login HTTP/1.1
+# Host: localhost:8080
+# Content-Type: application/json
+
+# {
+#   "email": "walt@breakingbad.com",
+#   "password": "123456"
+# }
+
+# ###
+# PUT /api/users HTTP/1.1
+# Host: localhost:8080
+# Content-Type: application/json
+# Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjaGlycHkiLCJzdWIiOiIwN2RhYTU0ZC05NzY4LTQ4YTAtOTg2Yi1iZmJiNjFiOGZiZjMiLCJpYXQiOjE3Njk5MDM5MTIsImV4cCI6MTc2OTkwNzUxMn0.SUivVnS1Bz-HaJFri4XuKq04jI7m5URnd5lQuWqH454
+
+# {
+#   "email": "walt@breakingbad.com",
+#   "password": "123456"
+
+# }
+
+GET /api/chirps?authorId=1 HTTP/1.1
 Host: localhost:8080
 
-#######
-POST /api/users HTTP/1.1
-Host: localhost:8080
-Content-Type: application/json
-
-{
-  "email": "walt@breakingbad.com",
-  "password": "123456"
-}
-
-###
-POST /api/login HTTP/1.1
-Host: localhost:8080
-Content-Type: application/json
-
-{
-  "email": "walt@breakingbad.com",
-  "password": "123456"
-}
-
-###
-PUT /api/users HTTP/1.1
-Host: localhost:8080
-Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjaGlycHkiLCJzdWIiOiIwN2RhYTU0ZC05NzY4LTQ4YTAtOTg2Yi1iZmJiNjFiOGZiZjMiLCJpYXQiOjE3Njk5MDM5MTIsImV4cCI6MTc2OTkwNzUxMn0.SUivVnS1Bz-HaJFri4XuKq04jI7m5URnd5lQuWqH454
-
-{
-  "email": "walt@breakingbad.com",
-  "password": "123456"
-
-}

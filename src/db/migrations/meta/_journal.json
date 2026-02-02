@@ -29,6 +29,13 @@
       "when": 1769875756219,
       "tag": "0003_pretty_iron_fist",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1769984318315,
+      "tag": "0004_mixed_winter_soldier",
+      "breakpoints": true
     }
   ]
 }

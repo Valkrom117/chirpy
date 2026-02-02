@@ -4,12 +4,12 @@ import { handlerReadiness } from "./api/readiness.js";
 import { middlewareLogResponses } from "./api/log_responses.js";
 import { middlewareMetricsInc } from "./api/metrics_inc.js";
 import { handlerRequestCount, handlerResetRequestCount } from "./api/request_count.js";
-import { handlerGetAllChirps, handlerGetChirpById, handlerPostChirp } from "./api/chirpy.js";
+import { handlerDeleteChirp, handlerGetAllChirps, handlerGetChirpById, handlerPostChirp } from "./api/chirpy.js";
 import { errorHandler } from "./api/error.js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { config } from "./config.js";
-import { handlerCreateUser, handlerGetRefreshToken, handlerLogIn, handlerRevoke, handlerUpdateCredentials } from "./api/users.js";
+import { handlerCreateUser, handlerGetRefreshToken, handlerLogIn, handlerRevoke, handlerUpdateCredentials, handlerUpgradeMembership } from "./api/users.js";
 
 const migrationClient = postgres(config.db.url, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -42,9 +42,16 @@ app.post("/api/chirps", (req, res, next) => {
 app.post("/api/revoke", (req,res,next) => {
   Promise.resolve(handlerRevoke(req, res)).catch(next);
 });
+app.post("/api/polka/webhooks", (req,res,next) => {
+  Promise.resolve(handlerUpgradeMembership(req, res)).catch(next);
+});
 
 app.put("/api/users",(req,res,next) => {
   Promise.resolve(handlerUpdateCredentials(req, res)).catch(next);
+});
+
+app.delete("/api/chirps/:chirpId", (req,res,next) => {
+  Promise.resolve(handlerDeleteChirp(req, res)).catch(next);
 });
 
 app.use(errorHandler);

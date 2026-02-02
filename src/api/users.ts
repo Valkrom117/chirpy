@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
-import { BadRequestError, ForbiddenError, UnauthorizedError } from "./error.js";
+import { BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError } from "./error.js";
 import { respondWithJSON } from "./json.js";
-import { createUser, getUserByEmail, getUserById } from "../db/queries/users.js";
+import { createUser, getUserByEmail, getUserById, updateUserCredentials, updateUserMembershipById } from "../db/queries/users.js";
 import { NewUser } from "../db/schema.js";
-import { checkPasswordHash, getBearerToken, hashPassword, makeJWT, makeRefreshToken } from "../auth.js";
+import { checkPasswordHash, getAPIKey, getBearerToken, hashPassword, makeJWT, makeRefreshToken, validateJWT } from "../auth.js";
 import { config } from "../config.js";
 import { getRefreshToken, revokeRefreshToken } from "../db/queries/refresh.js";
 
@@ -93,5 +93,46 @@ export async function handlerRevoke(req:Request, res: Response) {
 }
 
 export async function handlerUpdateCredentials(req:Request, res: Response) {
-    res.status(204).send();
+    type parameters = {
+        email: string;
+        password: string;
+    };
+    const params: parameters = req.body;
+
+    const token = getBearerToken(req);
+    const userId = validateJWT(token, config.jwt.secret)
+ 
+    
+    if (!params.email || !params.password) {
+        throw new BadRequestError(`Missing required fields`)
+    };
+    
+    const hash = await hashPassword(params.password);
+
+    const result = await updateUserCredentials(userId, params.email, hash)
+    const { hashedPassword, ...userTrimmed } = result;
+    respondWithJSON(res, 200, userTrimmed);
+}
+
+export async function handlerUpgradeMembership(req:Request, res: Response) {
+    type parameters = {
+        event: string;
+        data: {
+            userId: string
+        };
+    };
+    const params: parameters = req.body;
+    const apiKey = await getAPIKey(req);
+    if (apiKey !== config.api.polkaKey) {
+        throw new UnauthorizedError("Unauthorized");
+    }
+    if (params.event !== "user.upgraded") {
+        res.status(204).send()
+        return;
+    }
+    const result = await updateUserMembershipById(params.data.userId, true);
+    if (result === undefined) {
+        throw new NotFoundError("User not found")
+    }
+    res.status(204).send()
 }

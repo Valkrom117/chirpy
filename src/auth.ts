@@ -71,3 +71,12 @@ export async function makeRefreshToken(userId: string) {
     } 
     return await createRefreshToken(token)
 }
+
+export async function getAPIKey(req: Request){
+    const tokenString = req.header("Authorization")
+    if (!tokenString) {
+        throw new UnauthorizedError("Invalid token")
+    }
+    const cleanToken = tokenString.replace("ApiKey ", "").trim();
+    return cleanToken;
+}
